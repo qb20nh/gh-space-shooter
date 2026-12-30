@@ -53,7 +53,7 @@ python3 -m http.server 8000 --directory /tmp/site
 
 ## Deploy
 
-1. Deploy the Worker. Set `ALLOWED_ORIGIN` in `worker/wrangler.jsonc` first if the site is not at `qb20nh.github.io`. The token needs no scopes, as it only reads public data.
+1. Deploy the Worker. Set `ALLOWED_ORIGIN` in `worker/wrangler.jsonc` first if the site is not at `apps.qb20nh.dev`. The token needs no scopes, as it only reads public data.
 
    ```bash
    cd worker && npm install && npx wrangler deploy
