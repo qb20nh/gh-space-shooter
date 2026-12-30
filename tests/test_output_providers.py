@@ -1,5 +1,7 @@
 """Tests for output providers."""
 
+import subprocess
+import sys
 from io import BytesIO
 
 from PIL import Image
@@ -136,3 +138,16 @@ def test_webp_streaming_matches_pillow(count: int):
     assert streamed == PillowSequenceOutputProvider.encode(provider, frames(), 80)
     with Image.open(BytesIO(streamed)) as image:
         assert getattr(image, "n_frames", 1) == count
+
+
+def test_other_formats_work_without_webp_support():
+    """Pillow can be built without WebP, which only WebP output may need."""
+    script = (
+        "import sys; sys.modules['PIL._webp'] = None\n"
+        "from PIL import Image\n"
+        "from gh_space_shooter.output import GifOutputProvider\n"
+        "frames = [Image.new('RGB', (4, 4), color) for color in ('red', 'blue')]\n"
+        "assert GifOutputProvider().encode(iter(frames), 80).startswith(b'GIF89a')\n"
+    )
+    result = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr

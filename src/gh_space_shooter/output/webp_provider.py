@@ -3,7 +3,7 @@
 from itertools import chain
 from typing import Iterator
 
-from PIL import Image, _webp
+from PIL import Image
 
 from .base import PillowSequenceOutputProvider
 
@@ -42,8 +42,13 @@ class WebPOutputProvider(PillowSequenceOutputProvider):
         # Size, background, loop, minimize size, key frame distances, mixed, verbose.
         settings = (first.size, 0, 0, False, 9, 17, False, False)
         try:
+            # Pillow can lack WebP support, which must not affect other formats.
+            from PIL import _webp
+
             encoder = _webp.WebPAnimEncoder(*settings)
-        except TypeError:  # Other Pillow versions may order these differently.
+        except (ImportError, TypeError):
+            # Pillow explains missing support itself. Other versions of it may
+            # order the settings differently.
             return super().encode(frames, frame_duration)
 
         time = 0
