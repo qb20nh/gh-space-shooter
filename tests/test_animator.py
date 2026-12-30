@@ -56,7 +56,7 @@ def test_iter_state_timeline_returns_elapsed_time_sequence():
 
     assert len(timeline) == 5
     elapsed = [item[1] for item in timeline]
-    assert elapsed == [0, 50, 100, 150, 200]
+    assert elapsed == [0, 100, 200, 300, 400]
 
 
 def test_iter_state_timeline_respects_max_frames():

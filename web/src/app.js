@@ -72,7 +72,10 @@ async function generate() {
       renderer = startRenderer(); // One more try, in case the connection dropped.
       await renderer.ready;
     }
-    progress.textContent = "Generating your animation...";
+    progress.textContent =
+      format === "svg"
+        ? "Generating your animation..."
+        : "Generating your animation. This can take a minute or more...";
     const bytes = await renderer.render({ data, strategy, format });
 
     const name = `${username}-space-shooter.${format}`;

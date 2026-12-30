@@ -34,7 +34,9 @@ class Animator:
         self.strategy = strategy
         self.fps = fps
         self.watermark = watermark
-        self.frame_duration = 1000 // fps
+        # Each frame shows twice as long, and moves the game further, so that long
+        # games need fewer frames. Together they play the game at 1.5x speed.
+        self.frame_duration = 2000 // fps
         # Delta time in seconds per frame
         # Used to scale all speeds (cells/second) to per-frame movement
         self.delta_time = 3.0 / fps

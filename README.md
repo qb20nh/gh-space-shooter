@@ -53,7 +53,7 @@ Then display it in your README:
 - `username` (optional): Username to generate game for (defaults to repo owner)
 - `output-path` (optional): Where to save the animation, supports `.gif` or `.webp` (default: `gh-space-shooter.gif`)
 - `strategy` (optional): Attack pattern - `column`, `row`, or `random` (default: `random`)
-- `fps` (optional): Frames per second for the animation (default: `40`)
+- `fps` (optional): Smoothness of the animation (default: `40`). Each frame shows for `2 / fps` seconds, so `40` plays 20 frames per second
 - `no-amend` (optional): Set to `true` to disable amending previous commits (default: `false`)
 - `no-commit` (optional): Set to `true` to skip committing and pushing entirely; the generated file is left in the workspace so you can commit it yourself, e.g. to batch several action runs into one commit (default: `false`)
 - `commit-message` (optional): Commit message for the update

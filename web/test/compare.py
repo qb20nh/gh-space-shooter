@@ -35,7 +35,7 @@ expected = encode_animation(
     f"output.{request['format']}",
     fps=25,
     watermark=True,
-    max_frames=250,
+    max_frames=None,
 )
 if actual == expected:
     print("identical bytes")

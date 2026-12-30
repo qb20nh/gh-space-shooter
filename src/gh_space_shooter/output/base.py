@@ -74,16 +74,16 @@ class PillowSequenceOutputProvider(OutputProvider[Image.Image], ABC):
         raise NotImplementedError
 
     def encode(self, frames: Iterator[Image.Image], frame_duration: int) -> bytes:
-        frame_list = list(frames)
-        if not frame_list:
+        first = next(frames, None)
+        if first is None:
             return b""
 
         buffer = BytesIO()
-        frame_list[0].save(
+        first.save(
             buffer,
             format=self.output_format,
             save_all=True,
-            append_images=frame_list[1:],
+            append_images=frames,
             duration=frame_duration,
             loop=0,
             **self.save_options,

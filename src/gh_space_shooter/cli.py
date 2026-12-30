@@ -66,7 +66,7 @@ def main(
     fps: int = typer.Option(
         DEFAULT_FPS,
         "--fps",
-        help="Frames per second for the animation",
+        help="Smoothness: game steps per second. Each frame shows for two steps.",
     ),
     max_frames: int | None = typer.Option(
         None,
@@ -228,10 +228,10 @@ def _generate_output(
         CLIError: If output generation fails
     """
     # Warn about GIF FPS limitation
-    if provider.path.endswith(".gif") and fps > 50:
+    if provider.path.endswith(".gif") and fps > 100:
         console.print(
-            f"[yellow]Warning:[/yellow] FPS > 50 may not display correctly in browsers "
-            f"(GIF delay will be {1000 // fps}ms, but browsers clamp delays < 20ms to ~100ms)"
+            f"[yellow]Warning:[/yellow] FPS > 100 may not display correctly in browsers "
+            f"(GIF delay will be {2000 // fps}ms, but browsers clamp delays < 20ms to ~100ms)"
         )
 
     # Print generation message
