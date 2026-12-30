@@ -7,7 +7,7 @@
   "cache": { "enabled": true },
   "vars": {
     // The only site whose pages may read the replies. No path and no trailing slash.
-    "ALLOWED_ORIGIN": "https://qb20nh.github.io"
+    "ALLOWED_ORIGIN": "https://apps.qb20nh.dev"
   },
   "ratelimits": [
     {
