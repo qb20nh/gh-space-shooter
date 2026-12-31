@@ -77,11 +77,13 @@ class GameState(Drawable):
         """
         self.starfield.animate(delta_time)
         self.ship.animate(delta_time)
-        for enemy in self.enemies:
+        # Objects remove themselves from these lists while they animate. Loop over
+        # copies, or the object after a removed one would stand still for a frame.
+        for enemy in list(self.enemies):
             enemy.animate(delta_time)
-        for bullet in self.bullets:
+        for bullet in list(self.bullets):
             bullet.animate(delta_time)
-        for explosion in self.explosions:
+        for explosion in list(self.explosions):
             explosion.animate(delta_time)
 
     def draw(self, draw: ImageDraw.ImageDraw, context: "RenderContext") -> None:

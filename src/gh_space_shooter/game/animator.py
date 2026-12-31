@@ -105,5 +105,7 @@ class Animator:
             if force_kill_countdown <= 0:
                 break
 
+        # Let the last bullets and explosions play on for a moment
         for _ in range(5):
+            game_state.animate(self.delta_time)
             yield None
