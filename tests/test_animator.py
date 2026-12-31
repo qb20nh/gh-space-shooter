@@ -1,6 +1,11 @@
 """Tests for Animator."""
 
-from gh_space_shooter.game import Animator, ColumnStrategy
+import random
+
+import pytest
+
+from gh_space_shooter.game import Animator, ColumnStrategy, RandomStrategy, RowStrategy
+from gh_space_shooter.game.drawables import Bullet, Explosion
 from gh_space_shooter.game.raster_animation import generate_raster_frames
 from gh_space_shooter.github_client import ContributionData
 
@@ -67,3 +72,49 @@ def test_iter_state_timeline_respects_max_frames():
     timeline = list(animator.iter_state_timeline(max_frames=3))
 
     assert len(timeline) == 3
+
+
+def _busy_graph() -> ContributionData:
+    """A graph whose columns keep several bullets and explosions in the air."""
+    return {
+        "username": "testuser",
+        "total_contributions": 1,
+        "weeks": [
+            {
+                "days": [
+                    {"level": (week * 3 + day) % 5, "date": "", "count": 0} for day in range(7)
+                ]
+            }
+            for week in range(8)
+        ],
+    }
+
+
+def test_removing_one_object_does_not_hold_up_the_next(default_game_state):
+    """Bullets and explosions leave their list while it is being animated."""
+    state = default_game_state
+    state.bullets = [Bullet(x, state) for x in range(3)]
+    state.bullets[0].y = -10
+    state.explosions = [Explosion(x, 0, "small", state) for x in range(3)]
+    state.explosions[0].elapsed_time = state.explosions[0].duration
+    bullets, explosions = state.bullets[1:], state.explosions[1:]
+    start = bullets[0].y
+
+    state.animate(0.01)
+
+    assert state.bullets == bullets
+    assert state.explosions == explosions
+    assert all(bullet.y < start for bullet in bullets)
+    assert all(explosion.elapsed_time > 0 for explosion in explosions)
+
+
+@pytest.mark.parametrize("strategy", [ColumnStrategy, RandomStrategy, RowStrategy])
+def test_bullets_and_explosions_never_stand_still(strategy):
+    """They move on every frame, including the last ones, whatever the ship does."""
+    random.seed(1)
+    previous: dict = {}
+    for state, _ in Animator(_busy_graph(), strategy(), fps=25).iter_state_timeline():
+        current = {("bullet", b.bullet_id): b.y for b in state.bullets}
+        current |= {("explosion", e.explosion_id): e.elapsed_time for e in state.explosions}
+        assert not [key for key in current if previous.get(key) == current[key]]
+        previous = current
