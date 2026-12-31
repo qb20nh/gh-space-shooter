@@ -1,5 +1,9 @@
 """Tests for output providers."""
 
+import subprocess
+import sys
+from io import BytesIO
+
 from PIL import Image
 import pytest
 
@@ -12,6 +16,7 @@ from gh_space_shooter.output import (
     resolve_output_provider,
     supported_output_formats,
 )
+from gh_space_shooter.output.base import PillowSequenceOutputProvider
 
 
 def create_test_frame(color: str = "red") -> Image.Image:
@@ -115,3 +120,34 @@ def test_resolve_svg_provider():
     provider = resolve_output_provider("output.svg")
 
     assert isinstance(provider, SvgOutputProvider)
+
+
+@pytest.mark.parametrize("count", [1, 2, 40])
+def test_webp_streaming_matches_pillow(count: int):
+    """Encoding frame by frame gives the same file as saving all frames at once."""
+
+    def frames():
+        for index in range(count):
+            image = Image.new("RGB", (60, 40), (13, 17, 23))
+            image.paste((57, 211, 83), (index, index // 2, index + 10, index // 2 + 8))
+            yield image
+
+    provider = WebPOutputProvider()
+    streamed = provider.encode(frames(), frame_duration=80)
+
+    assert streamed == PillowSequenceOutputProvider.encode(provider, frames(), 80)
+    with Image.open(BytesIO(streamed)) as image:
+        assert getattr(image, "n_frames", 1) == count
+
+
+def test_other_formats_work_without_webp_support():
+    """Pillow can be built without WebP, which only WebP output may need."""
+    script = (
+        "import sys; sys.modules['PIL._webp'] = None\n"
+        "from PIL import Image\n"
+        "from gh_space_shooter.output import GifOutputProvider\n"
+        "frames = [Image.new('RGB', (4, 4), color) for color in ('red', 'blue')]\n"
+        "assert GifOutputProvider().encode(iter(frames), 80).startswith(b'GIF89a')\n"
+    )
+    result = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr

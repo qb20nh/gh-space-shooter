@@ -40,4 +40,4 @@ def encode_animation(
         provider=target_provider,
         max_frames=max_frames,
     )
-    return target_provider.encode(frame_stream, frame_duration=1000 // fps)
+    return target_provider.encode(frame_stream, frame_duration=animator.frame_duration)

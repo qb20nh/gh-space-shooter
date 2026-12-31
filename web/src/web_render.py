@@ -32,5 +32,5 @@ def render_request(request: str) -> bytes:
         output_path=output_path_for_format(options["format"]),
         fps=25,
         watermark=True,
-        max_frames=250,
+        max_frames=None,
     )

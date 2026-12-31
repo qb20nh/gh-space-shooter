@@ -1,7 +1,9 @@
 """Tests for shared animation encoding pipeline."""
 
 from collections.abc import Iterator
+from io import BytesIO
 
+import pytest
 from PIL import Image
 
 from gh_space_shooter.animation_pipeline import encode_animation
@@ -58,6 +60,28 @@ class _CustomFrameProvider(OutputProvider[int]):
     def encode(self, frames: Iterator[int], frame_duration: int) -> bytes:
         del frame_duration
         return str(sum(frames)).encode("ascii")
+
+
+def test_playback_speed_does_not_depend_on_fps() -> None:
+    """GIF playback time matches the game's 1.5x speed at any smoothness."""
+    for fps in (20, 50):
+        gif = encode_animation(
+            data=SAMPLE_DATA,
+            strategy=ColumnStrategy(),
+            output_path="output.gif",
+            fps=fps,
+            watermark=False,
+            max_frames=None,
+        )
+        animator = Animator(SAMPLE_DATA, ColumnStrategy(), fps=fps)
+        steps = sum(1 for _ in animator.iter_state_timeline())
+        with Image.open(BytesIO(gif)) as image:
+            played = 0
+            for index in range(image.n_frames):
+                image.seek(index)
+                played += image.info["duration"]
+        assert played == steps * 2000 // fps
+        assert animator.delta_time / (animator.frame_duration / 1000) == pytest.approx(1.5)
 
 
 class _NoopStrategy(BaseStrategy):
