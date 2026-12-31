@@ -15,7 +15,7 @@ class Action:
         Initialize an action.
 
         Args:
-            x: Week position (0-51) where ship should move
+            x: Week position (0-52) where ship should move
             shoot: Whether to shoot at this position
         """
         self.x = x

@@ -17,7 +17,7 @@ beforeEach(() => {
     ALLOWED_ORIGIN: ORIGIN,
     RATE_LIMITER: { limit: async () => ({ success: true }) },
   };
-  githubReply = () => Response.json(calendar(53));
+  githubReply = () => Response.json(calendar(54));
   mock.method(console, "error", () => {});
   mock.method(globalThis, "fetch", async (url, init) => {
     calls.push({ url, init });
@@ -55,13 +55,13 @@ async function get(path, init) {
   return { response, body: JSON.parse(text) };
 }
 
-test("returns the last 52 weeks in the renderer's shape", async () => {
+test("returns the last 53 weeks in the renderer's shape", async () => {
   const { response, body } = await get("/contributions?username=octocat");
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("Cache-Control"), "public, max-age=3600");
   assert.equal(body.username, "octocat");
   assert.equal(body.total_contributions, 7);
-  assert.equal(body.weeks.length, 52);
+  assert.equal(body.weeks.length, 53);
   assert.deepEqual(body.weeks[0], { days: [{ date: "week-1", count: 1, level: 3 }] });
 
   assert.equal(calls[0].init.headers.Authorization, `Bearer ${TOKEN}`);

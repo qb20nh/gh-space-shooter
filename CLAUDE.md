@@ -104,6 +104,6 @@ Frame rate is configurable (default 40 FPS). All speeds use delta_time for frame
 
 ### Key Constants (`constants.py`)
 
-- `NUM_WEEKS = 52` - Contribution graph width
+- `NUM_WEEKS = 53` - Contribution graph width
 - `NUM_DAYS = 7` - Contribution graph height
 - Speeds are in cells/second, durations in seconds

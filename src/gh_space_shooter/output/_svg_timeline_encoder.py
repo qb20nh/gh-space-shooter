@@ -47,11 +47,11 @@ from ._svg_tracks import (
 # Pillow truncates coordinates while browsers fill a pixel when its centre is
 # covered. Moving fractional geometry back by just under half a pixel makes
 # both pick the same pixels.
-_FLOOR_SHIFT = -0.49
+_FLOOR_SHIFT = -0.47
 # Pillow truncates both edges of a star and of a bullet's glow, so these sit a
 # little to either side of that. The values give the fewest differing pixels.
 _STAR_SHIFT = -0.52
-_BULLET_SHIFT = -0.45
+_BULLET_SHIFT = -0.42
 # Row at which stars reappear after leaving the canvas.
 _STAR_TOP = -2
 # Breaks ties for geometry whose edges land exactly on a pixel centre.
@@ -365,9 +365,11 @@ def _tl_star_samples(
 
 
 def _tl_enemy_outline(context: RenderContext) -> str:
-    """Pillow's radius-2 corner is a single missing pixel; draw exactly that."""
-    side = context.cell_size - 1
-    return f"h{side}v1h1v{side}h-1v1h-{side}v-1h-1v-{side}h1z"
+    """A square with corners of radius 2, from the end of its top left corner."""
+    side = context.cell_size - 4
+    return (
+        f"h{side}a2 2 0 0 1 2 2v{side}a2 2 0 0 1-2 2h-{side}a2 2 0 0 1-2-2v-{side}a2 2 0 0 1 2-2z"
+    )
 
 
 def _tl_enemy_elements(
@@ -407,7 +409,9 @@ def _tl_enemy_elements(
             f'<set attributeName="display" to="none" '
             f'begin="{_tl_begin_list([cleared], frame_duration)}" end="m.end"/></g>'
         )
-    return [f'<g fill="{common}">{"".join(elements)}</g>']
+    # At full size the edges are on whole pixels. When the picture is scaled,
+    # snapping them there would make some blocks a pixel wider than others.
+    return [f'<g fill="{common}" shape-rendering="auto">{"".join(elements)}</g>']
 
 
 def _tl_enemy_color(health: int, context: RenderContext) -> str:
@@ -429,7 +433,7 @@ def _tl_enemy_path(
     colors = [_tl_enemy_color(health, context) for _, health in track]
     steps = [(frame, color) for (frame, _), color in zip(track[1:], colors[1:]) if frame < end]
     x, y = context.get_cell_position(*cell)
-    path = f'<path d="M{_tl_num(x + 1)} {_tl_num(y)}&z;"'
+    path = f'<path d="M{_tl_num(x + 2)} {_tl_num(y)}&z;"'
     if colors[0] != inherited:
         path += f' fill="{colors[0]}"'
     if not steps:
@@ -1000,7 +1004,7 @@ def _tl_ship_runs(height: int) -> dict[int, list[tuple[int, int, int, int]]]:
 
 def _tl_ship_shapes(context: RenderContext) -> str:
     parts: list[str] = []
-    for alpha, rects in sorted(_tl_ship_runs(context.cell_size).items()):
+    for alpha, rects in sorted(_tl_ship_runs(context.ship_size).items()):
         data = "".join(f"M{x} {y}h{w}v{h}h-{w}z" for x, y, w, h in sorted(rects))
         parts.append(
             f'<path d="{data}" fill="{_tl_over_background(context.ship_color, alpha, context)}"/>'
