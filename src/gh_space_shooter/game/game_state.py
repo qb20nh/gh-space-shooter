@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, List
 
 from PIL import ImageDraw
 
-from ..constants import SHIP_SHOOT_COOLDOWN
+from ..constants import NUM_DAYS, SHIP_SHOOT_COOLDOWN
 from ..contributions import ContributionData
 from .drawables import Bullet, Drawable, Enemy, Explosion, Ship, Starfield
 
@@ -46,7 +46,11 @@ class GameState(Drawable):
         """Create enemies based on contribution levels."""
         weeks = contribution_data["weeks"]
         for week_idx, week in enumerate(weeks):
-            for day_idx, day in enumerate(week["days"]):
+            # Weeks run from Sunday to Saturday. Only the oldest can lack its first
+            # days, and only the latest its last.
+            oldest = week_idx == 0 and len(weeks) > 1
+            first_day = NUM_DAYS - len(week["days"]) if oldest else 0
+            for day_idx, day in enumerate(week["days"], first_day):
                 level = day["level"]
                 if level <= 0:
                     continue

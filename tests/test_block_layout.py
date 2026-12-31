@@ -94,3 +94,13 @@ def _block_group(root):
 
 def _svg_blocks(markup):
     return _block_group(parse(markup)).findall(f"{SVG}path")
+
+
+@pytest.mark.parametrize("position, rows", [(0, [4, 5, 6]), (1, [0, 1, 2])])
+def test_partial_weeks_keep_their_weekdays(position, rows):
+    """The oldest week may start after Sunday, the latest may end before Saturday."""
+    empty, full = ({"level": level, "date": "", "count": 0} for level in (0, 1))
+    weeks = [{"days": [empty] * 7}]
+    weeks.insert(position, {"days": [full] * 3})
+    state = GameState({"username": "test", "total_contributions": 3, "weeks": weeks})
+    assert [(enemy.x, enemy.y) for enemy in state.enemies] == [(position, row) for row in rows]
