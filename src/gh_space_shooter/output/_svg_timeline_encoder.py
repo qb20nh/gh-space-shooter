@@ -47,11 +47,11 @@ from ._svg_tracks import (
 # Pillow truncates coordinates while browsers fill a pixel when its centre is
 # covered. Moving fractional geometry back by just under half a pixel makes
 # both pick the same pixels.
-_FLOOR_SHIFT = -0.49
+_FLOOR_SHIFT = -0.47
 # Pillow truncates both edges of a star and of a bullet's glow, so these sit a
 # little to either side of that. The values give the fewest differing pixels.
 _STAR_SHIFT = -0.52
-_BULLET_SHIFT = -0.45
+_BULLET_SHIFT = -0.42
 # Row at which stars reappear after leaving the canvas.
 _STAR_TOP = -2
 # Breaks ties for geometry whose edges land exactly on a pixel centre.
@@ -366,7 +366,7 @@ def _tl_star_samples(
 
 def _tl_enemy_outline(context: RenderContext) -> str:
     """Pillow's radius-2 corner is a single missing pixel; draw exactly that."""
-    side = context.cell_size - 1
+    side = context.cell_size - 2
     return f"h{side}v1h1v{side}h-1v1h-{side}v-1h-1v-{side}h1z"
 
 
@@ -407,7 +407,9 @@ def _tl_enemy_elements(
             f'<set attributeName="display" to="none" '
             f'begin="{_tl_begin_list([cleared], frame_duration)}" end="m.end"/></g>'
         )
-    return [f'<g fill="{common}">{"".join(elements)}</g>']
+    # At full size the edges are on whole pixels. When the picture is scaled,
+    # snapping them there would make some blocks a pixel wider than others.
+    return [f'<g fill="{common}" shape-rendering="auto">{"".join(elements)}</g>']
 
 
 def _tl_enemy_color(health: int, context: RenderContext) -> str:
@@ -1000,7 +1002,7 @@ def _tl_ship_runs(height: int) -> dict[int, list[tuple[int, int, int, int]]]:
 
 def _tl_ship_shapes(context: RenderContext) -> str:
     parts: list[str] = []
-    for alpha, rects in sorted(_tl_ship_runs(context.cell_size).items()):
+    for alpha, rects in sorted(_tl_ship_runs(context.ship_size).items()):
         data = "".join(f"M{x} {y}h{w}v{h}h-{w}z" for x, y, w, h in sorted(rects))
         parts.append(
             f'<path d="{data}" fill="{_tl_over_background(context.ship_color, alpha, context)}"/>'

@@ -61,7 +61,7 @@ class Ship(Drawable):
 
         # Calculate ship dimensions
         center_x = x + context.cell_size // 2
-        height = context.cell_size
+        height = context.ship_size
         wing_width = 8
 
         # Draw left wing

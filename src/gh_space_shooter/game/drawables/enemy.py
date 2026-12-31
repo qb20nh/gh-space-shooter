@@ -52,8 +52,10 @@ class Enemy(Drawable):
         x, y = context.get_cell_position(self.x, self.y)
         color = context.enemy_colors.get(self.health, context.enemy_colors[1])
 
+        # Pillow includes the right and bottom edges.
+        side = context.cell_size - 1
         draw.rounded_rectangle(
-            [x, y, x + context.cell_size, y + context.cell_size],
+            [x, y, x + side, y + side],
             radius=2,
             fill=color,
         )

@@ -5,6 +5,7 @@ import re
 import random
 
 import pytest
+from gh_space_shooter.constants import SHIP_POSITION_Y
 from gh_space_shooter.game import ColumnStrategy, RandomStrategy, RowStrategy
 from gh_space_shooter.game.animator import Animator
 from gh_space_shooter.game.render_context import RenderContext
@@ -21,6 +22,8 @@ from smil import SVG, dots, motion_at, numbers, parse, value_at
 
 CONTEXT = RenderContext.darkmode()
 STEP = CONTEXT.cell_size + CONTEXT.cell_spacing
+# Bullets, explosions and the ship are centred on this pixel of a block.
+CENTER = CONTEXT.cell_size // 2
 # Sampling a hair after the frame start avoids floating point ties only.
 NUDGE = 1e-6
 
@@ -187,7 +190,7 @@ def test_enemies_match_every_frame(game):
 
 def test_bullets_match_every_frame(game):
     for index, frame in enumerate(game.frames):
-        expected = sorted((_px(b.x) + 6, _px(b.y) + 6) for b in frame.bullets)
+        expected = sorted((_px(b.x) + CENTER, _px(b.y) + CENTER) for b in frame.bullets)
         actual = game.bullets_at(index)
         assert len(actual) == len(expected), index
         for (ax, ay), (ex, ey) in zip(actual, expected):
@@ -204,10 +207,10 @@ def test_ship_matches_every_frame(game):
         else:
             position = motion_at(inner, game.time(index), game.loop)
             scale_x, _, _, scale_y, left, top = outer
-            x = left + position[0] * scale_x + 0.49
+            x = left + position[0] * scale_x + 0.47
             y = top + position[1] * scale_y
-        assert x == pytest.approx(_px(frame.ship_x) + 6, abs=0.02), index
-        assert y == pytest.approx(190, abs=0.1), index
+        assert x == pytest.approx(_px(frame.ship_x) + CENTER, abs=0.02), index
+        assert y == pytest.approx(_px(SHIP_POSITION_Y), abs=0.1), index
 
 
 def test_explosions_match_every_frame(game):
@@ -222,8 +225,8 @@ def test_explosions_match_every_frame(game):
                 expected.append(
                     (
                         width,
-                        int(_px(explosion.x) + 6 + distance * math.cos(angle)),
-                        int(_px(explosion.y) + 6 + distance * math.sin(angle)),
+                        int(_px(explosion.x) + CENTER + distance * math.cos(angle)),
+                        int(_px(explosion.y) + CENTER + distance * math.sin(angle)),
                     )
                 )
         for width, ex, ey in expected:
@@ -307,8 +310,8 @@ def test_stars_only_jump_while_below_the_canvas(game):
 
 def _frame(index, **changes):
     values = dict(
-        width=860,
-        height=230,
+        width=756,
+        height=210,
         time_ms=index * 25,
         watermark=False,
         ship_x=0.0,
@@ -349,7 +352,7 @@ def test_ship_with_varying_speed_uses_key_times():
     decoded = Decoded([_frame(i, ship_x=x) for i, x in enumerate(positions)], 25)
     for index, x in enumerate(positions):
         shown = value_at(decoded.ship, "transform", decoded.time(index), decoded.loop, "translate")
-        assert numbers(shown)[0] == pytest.approx(_px(x) + 6, abs=0.1)
+        assert numbers(shown)[0] == pytest.approx(_px(x) + CENTER, abs=0.1)
 
 
 def test_enemy_hit_on_last_frame():
