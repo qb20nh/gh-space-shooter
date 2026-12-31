@@ -123,7 +123,7 @@ class Decoded:
             fill = value_at(path, "fill", now, self.loop) or self.enemy_fill
             if fill != "#0000":
                 x, y = numbers(path.get("d"))[:2]
-                shown[(x - 1, y)] = fill
+                shown[(x - 2, y)] = fill
         return shown
 
     def bullets_at(self, index):

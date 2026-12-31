@@ -31,7 +31,7 @@ class RenderContext:
         Get the pixel position (x, y) for a grid coordinate.
 
         Args:
-            x: Week position (0-51, can be fractional for smooth animation)
+            x: Week position (0-52, can be fractional for smooth animation)
             y: Day position (0-6, can be fractional for smooth animation)
 
         Returns:
@@ -53,7 +53,8 @@ class RenderContext:
             ship_size=12,
             background_color=(13, 17, 23),
             grid_color=(22, 27, 34),
-            enemy_colors={1: (0, 109, 50), 2: (38, 166, 65), 3: (57, 211, 83), 4: (87, 242, 135)},
+            # GitHub's dark theme
+            enemy_colors={1: (3, 58, 22), 2: (25, 108, 46), 3: (46, 160, 67), 4: (86, 211, 100)},
             ship_color=(68, 147, 248),
             bullet_color=(255, 223, 0),
         )

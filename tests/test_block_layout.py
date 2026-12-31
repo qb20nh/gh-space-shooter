@@ -1,4 +1,4 @@
-"""Blocks follow GitHub's contribution graph: 10px squares with 3px gaps."""
+"""Blocks look like the days in the dark theme of GitHub's contribution graph."""
 
 import pytest
 
@@ -7,10 +7,12 @@ from gh_space_shooter.game.game_state import GameState
 from gh_space_shooter.game.render_context import RenderContext
 from gh_space_shooter.game.renderer import Renderer
 from gh_space_shooter.output import SvgOutputProvider
+from gh_space_shooter.output._svg_shared import _tl_hex
 
 from smil import SVG, numbers, parse
 
 SIZE, STEP = 10, 13
+COLORS = {1: "#033a16", 2: "#196c2e", 3: "#2ea043", 4: "#56d364"}
 
 
 def _animator() -> Animator:
@@ -23,7 +25,7 @@ def _animator() -> Animator:
 
 def test_picture_is_as_wide_as_the_graph():
     image = next(_animator().generate_frames(max_frames=1))
-    assert image.size == (2 * 40 + 52 * STEP, 2 * 40 + 10 * STEP)
+    assert image.size == (2 * 40 + 53 * STEP, 2 * 40 + 10 * STEP)
 
 
 @pytest.mark.parametrize("horizontal", [True, False])
@@ -41,14 +43,37 @@ def test_raster_blocks_have_the_size_and_gaps_of_the_real_graph(horizontal):
     assert line == gap + 2 * (block * SIZE + gap * (STEP - SIZE))
 
 
+def test_blocks_have_the_colors_of_the_real_graph():
+    colors = RenderContext.darkmode().enemy_colors
+    assert {level: _tl_hex(color) for level, color in colors.items()} == COLORS
+
+
+def test_raster_blocks_have_the_rounded_corners_of_the_real_graph():
+    """Compare with the pixels of a day in a screenshot of the real graph."""
+    context = RenderContext.darkmode()
+    state = GameState(_animator().contribution_data)
+    state.starfield.stars.clear()
+    image = Renderer(state, context).render_frame()
+    ground, block = context.background_color[1], context.enemy_colors[4][1]
+
+    def cover(x, y):
+        return (image.getpixel((40 + x, 40 + y))[1] - ground) / (block - ground)
+
+    far = SIZE - 1
+    for x, y in ((0, 0), (far, 0), (0, far), (far, far)):
+        assert cover(x, y) == pytest.approx(0.37, abs=0.07)
+        assert cover(abs(x - 1), y) == pytest.approx(0.87, abs=0.07)
+        assert cover(x, abs(y - 1)) == pytest.approx(0.87, abs=0.07)
+        assert cover(abs(x - 1), abs(y - 1)) == 1
+
+
 def test_svg_blocks_have_the_size_and_gaps_of_the_real_graph():
     markup = SvgOutputProvider().encode(_animator_frames(), 80)
     blocks = _svg_blocks(markup)
     corners = {tuple(numbers(path.get("d"))[:2]) for path in blocks}
-    # Outlines start one pixel in, after the missing corner.
-    assert corners == {(41 + x * STEP, 40 + y * STEP) for x in range(2) for y in range(7)}
-    inner = SIZE - 2
-    outline = f"h{inner}v1h1v{inner}h-1v1h-{inner}v-1h-1v-{inner}h1z"
+    # Outlines start after the top left corner.
+    assert corners == {(42 + x * STEP, 40 + y * STEP) for x in range(2) for y in range(7)}
+    outline = "h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z"
     assert all(path.get("d").endswith(outline) for path in blocks)
 
 
@@ -64,8 +89,7 @@ def _animator_frames():
 
 
 def _block_group(root):
-    fill = "#57f287"
-    return next(g for g in root.find(f"{SVG}g").findall(f"{SVG}g") if g.get("fill") == fill)
+    return next(g for g in root.find(f"{SVG}g").findall(f"{SVG}g") if g.get("fill") == COLORS[4])
 
 
 def _svg_blocks(markup):

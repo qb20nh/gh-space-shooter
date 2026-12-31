@@ -365,9 +365,11 @@ def _tl_star_samples(
 
 
 def _tl_enemy_outline(context: RenderContext) -> str:
-    """Pillow's radius-2 corner is a single missing pixel; draw exactly that."""
-    side = context.cell_size - 2
-    return f"h{side}v1h1v{side}h-1v1h-{side}v-1h-1v-{side}h1z"
+    """A square with corners of radius 2, from the end of its top left corner."""
+    side = context.cell_size - 4
+    return (
+        f"h{side}a2 2 0 0 1 2 2v{side}a2 2 0 0 1-2 2h-{side}a2 2 0 0 1-2-2v-{side}a2 2 0 0 1 2-2z"
+    )
 
 
 def _tl_enemy_elements(
@@ -431,7 +433,7 @@ def _tl_enemy_path(
     colors = [_tl_enemy_color(health, context) for _, health in track]
     steps = [(frame, color) for (frame, _), color in zip(track[1:], colors[1:]) if frame < end]
     x, y = context.get_cell_position(*cell)
-    path = f'<path d="M{_tl_num(x + 1)} {_tl_num(y)}&z;"'
+    path = f'<path d="M{_tl_num(x + 2)} {_tl_num(y)}&z;"'
     if colors[0] != inherited:
         path += f' fill="{colors[0]}"'
     if not steps:

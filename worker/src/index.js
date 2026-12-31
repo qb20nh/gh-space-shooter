@@ -2,7 +2,7 @@
 // Everything else in the web app runs in the visitor's browser.
 
 const GITHUB_API_URL = "https://api.github.com/graphql";
-const NUM_WEEKS = 52; // Keep in step with gh_space_shooter/constants.py.
+const NUM_WEEKS = 53; // Keep in step with gh_space_shooter/constants.py.
 const CACHE_SECONDS = 3600;
 const USERNAME = /^[a-z\d](?:[a-z\d_-]{0,98}[a-z\d])?$/i;
 const LEVELS = {

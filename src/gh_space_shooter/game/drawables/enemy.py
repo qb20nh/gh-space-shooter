@@ -11,6 +11,10 @@ if TYPE_CHECKING:
     from ..game_state import GameState
     from ..render_context import RenderContext
 
+# How much of the corner pixel, and of the two next to it, a rounded corner covers
+_CORNER_ALPHA = 86
+_NEAR_CORNER_ALPHA = 216
+
 
 class Enemy(Drawable):
     """Represents an enemy at a specific position."""
@@ -20,7 +24,7 @@ class Enemy(Drawable):
         Initialize an enemy.
 
         Args:
-            x: Week position in contribution grid (0-51)
+            x: Week position in contribution grid (0-52)
             y: Day position in contribution grid (0-6, Sun-Sat)
             health: Initial health/lives (1-4)
             game_state: Reference to game state for self-removal when destroyed
@@ -53,9 +57,13 @@ class Enemy(Drawable):
         color = context.enemy_colors.get(self.health, context.enemy_colors[1])
 
         # Pillow includes the right and bottom edges.
-        side = context.cell_size - 1
-        draw.rounded_rectangle(
-            [x, y, x + side, y + side],
-            radius=2,
-            fill=color,
+        right, bottom = x + context.cell_size - 1, y + context.cell_size - 1
+        draw.rectangle([x, y, right, bottom], fill=color)
+        # Pillow does not smooth corners. Fade the pixels that a corner with a
+        # radius of 2 covers partly, as browsers do.
+        corners = [(x, y, 1, 1), (right, y, -1, 1), (x, bottom, 1, -1), (right, bottom, -1, -1)]
+        draw.point([(cx, cy) for cx, cy, _, _ in corners], fill=(*color, _CORNER_ALPHA))
+        draw.point(
+            [p for cx, cy, dx, dy in corners for p in ((cx + dx, cy), (cx, cy + dy))],
+            fill=(*color, _NEAR_CORNER_ALPHA),
         )

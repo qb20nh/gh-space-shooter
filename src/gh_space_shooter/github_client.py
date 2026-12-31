@@ -68,7 +68,7 @@ class GitHubClient:
 
     def get_contribution_graph(self, username: str) -> ContributionData:
         """
-        Fetch contribution graph for a GitHub user (last 52 weeks).
+        Fetch contribution graph for a GitHub user (last 53 weeks).
 
         Args:
             username: GitHub username to fetch data for
@@ -125,7 +125,7 @@ class GitHubClient:
                 )
             weeks.append({"days": days})
 
-        # Always return exactly NUM_WEEKS (truncate if more)
+        # Return at most NUM_WEEKS, dropping the oldest
         weeks = weeks[-NUM_WEEKS:] if len(weeks) > NUM_WEEKS else weeks
 
         return {

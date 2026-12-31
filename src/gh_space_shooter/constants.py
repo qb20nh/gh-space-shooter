@@ -8,7 +8,7 @@ These values are frame-rate independent and should be scaled by delta_time.
 DEFAULT_FPS = 40  # Default frames per second for animation
 
 # GitHub contribution graph dimensions
-NUM_WEEKS = 52  # Number of weeks in contribution graph
+NUM_WEEKS = 53  # Weeks in the contribution graph, partly shown ones included
 NUM_DAYS = 7  # Number of days in a week (Sun-Sat)
 SHIP_POSITION_Y = NUM_DAYS + 3  # Ship is positioned just below the grid
 

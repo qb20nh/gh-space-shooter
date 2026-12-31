@@ -22,7 +22,7 @@ class Bullet(Drawable):
         Initialize a bullet at ship's firing position.
 
         Args:
-            x: Week position where bullet is fired (0-51)
+            x: Week position where bullet is fired (0-52)
             game_state: Reference to game state for collision detection and self-removal
         """
         self.bullet_id = game_state.allocate_bullet_id()

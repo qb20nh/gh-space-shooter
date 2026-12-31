@@ -29,7 +29,7 @@ class Explosion(Drawable):
         Initialize an explosion.
 
         Args:
-            x: X position (week, 0-51)
+            x: X position (week, 0-52)
             y: Y position (day, 0-6)
             size: "small" for bullet hits, "large" for enemy destruction
             game_state: Reference to game state for self-removal
